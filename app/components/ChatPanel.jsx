@@ -1,6 +1,7 @@
 'use client';
 
 import { useRef, useEffect, useState, useCallback } from 'react';
+import ReactMarkdown from 'react-markdown';
 
 /**
  * ChatPanel
@@ -192,7 +193,11 @@ export function ChatPanel({ apiKey, settings, transcript, pendingSuggestion, onS
           messages.map((msg, i) => (
             <div key={i} className={`chat-message ${msg.role} ${msg.isSuggestion ? 'suggestion-trigger' : ''}`}>
               <div className="chat-bubble">
-                {msg.content || (msg.isStreaming ? '' : '…')}
+                {msg.isStreaming && !msg.content ? (
+                  '…'
+                ) : (
+                  <ReactMarkdown>{msg.content || ''}</ReactMarkdown>
+                )}
                 {msg.isStreaming && msg.role === 'assistant' && <span className="cursor-blink" />}
               </div>
               <span className="chat-time">{msg.time}</span>
