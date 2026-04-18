@@ -21,6 +21,8 @@ export async function POST(request) {
     groqForm.append('model', model);
     groqForm.append('response_format', 'json');
     groqForm.append('language', 'en');
+    groqForm.append('temperature', '0.0'); // helps reduce hallucination
+    groqForm.append('prompt', 'Professional meeting transcript. No filler, silence, or subtitles tags.');
 
     const response = await fetch('https://api.groq.com/openai/v1/audio/transcriptions', {
       method: 'POST',
@@ -34,7 +36,25 @@ export async function POST(request) {
     }
 
     const data = await response.json();
-    return NextResponse.json({ text: data.text?.trim() || '' });
+    let text = data.text?.trim() || '';
+
+    // Filter out common Whisper hallucinations generated on background noise / silence
+    const tl = text.toLowerCase();
+    const hallucinations = [
+      "thank you.", "thank you", "thank you. you", "thanks for watching.", 
+      "thanks for watching", "please subscribe", "subscribe", 
+      "subtitles by amara.org", "you", ".", "bye."
+    ];
+    
+    if (
+      hallucinations.includes(tl) || 
+      tl.includes("amara.org") || 
+      (tl.includes("thank you") && text.length < 18)
+    ) {
+      text = '';
+    }
+
+    return NextResponse.json({ text });
   } catch (err) {
     return NextResponse.json({ error: err.message }, { status: 500 });
   }
