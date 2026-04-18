@@ -22,6 +22,11 @@ export function ChatPanel({ apiKey, settings, transcript, pendingSuggestion, onS
     }
   }, [messages]);
 
+  // Sync messages to parent for export
+  useEffect(() => {
+    onMessagesChange?.(messages);
+  }, [messages, onMessagesChange]);
+
   // Auto-resize textarea
   useEffect(() => {
     if (textareaRef.current) {
@@ -62,9 +67,7 @@ export function ChatPanel({ apiKey, settings, transcript, pendingSuggestion, onS
     };
 
     setMessages((prev) => {
-      const updated = [...prev, userMsg, assistantMsg];
-      onMessagesChange?.(updated);
-      return updated;
+      return [...prev, userMsg, assistantMsg];
     });
     setIsStreaming(true);
 
@@ -92,15 +95,14 @@ export function ChatPanel({ apiKey, settings, transcript, pendingSuggestion, onS
       if (!res.ok) {
         const errData = await res.json();
         setMessages((prev) => {
-        const updated = [...prev];
-        updated[updated.length - 1] = {
-          ...updated[updated.length - 1],
-          content: `Error: ${errData.error || 'Unknown error'}`,
-          isStreaming: false,
-        };
-        onMessagesChange?.(updated);
-        return updated;
-      });
+          const updated = [...prev];
+          updated[updated.length - 1] = {
+            ...updated[updated.length - 1],
+            content: `Error: ${errData.error || 'Unknown error'}`,
+            isStreaming: false,
+          };
+          return updated;
+        });
         return;
       }
 
@@ -155,7 +157,6 @@ export function ChatPanel({ apiKey, settings, transcript, pendingSuggestion, onS
       setMessages((prev) => {
         const updated = [...prev];
         updated[updated.length - 1] = { ...updated[updated.length - 1], isStreaming: false };
-        onMessagesChange?.(updated);
         return updated;
       });
       setIsStreaming(false);
