@@ -16,7 +16,7 @@ export function TranscriptPanel({ apiKey, settings, onTranscriptUpdate, transcri
   const [error, setError] = useState(null);
 
   const mediaRecorderRef = useRef(null);
-  const audioChunksRef = useRef([]);
+  const streamRef = useRef(null);
   const chunkTimerRef = useRef(null);
   const countdownTimerRef = useRef(null);
   const scrollRef = useRef(null);
@@ -28,15 +28,12 @@ export function TranscriptPanel({ apiKey, settings, onTranscriptUpdate, transcri
     }
   }, [transcript]);
 
-  const sendChunk = useCallback(async () => {
-    if (audioChunksRef.current.length === 0) return;
-    const blob = new Blob(audioChunksRef.current, { type: 'audio/webm' });
-    audioChunksRef.current = [];
-
+  const sendAudioData = useCallback(async (audioData) => {
+    if (!audioData || audioData.size === 0) return;
     setProcessingChunk(true);
     try {
       const form = new FormData();
-      form.append('audio', blob, 'chunk.webm');
+      form.append('audio', audioData, 'chunk.webm');
       form.append('apiKey', apiKey);
       form.append('model', settings?.transcriptionModel || 'whisper-large-v3');
 
@@ -54,6 +51,33 @@ export function TranscriptPanel({ apiKey, settings, onTranscriptUpdate, transcri
     }
   }, [apiKey, settings, onTranscriptUpdate]);
 
+  const startNewRecorder = useCallback(() => {
+    if (!streamRef.current) return;
+    
+    const mediaRecorder = new MediaRecorder(streamRef.current, { mimeType: 'audio/webm' });
+    mediaRecorderRef.current = mediaRecorder;
+    
+    // Once the recorder stops (every 30s), we send its full blob
+    let localChunks = [];
+    mediaRecorder.ondataavailable = (e) => {
+      if (e.data.size > 0) localChunks.push(e.data);
+    };
+    
+    mediaRecorder.onstop = () => {
+      const fullBlob = new Blob(localChunks, { type: 'audio/webm' });
+      sendAudioData(fullBlob);
+    };
+
+    mediaRecorder.start();
+  }, [sendAudioData]);
+
+  const cycleRecorder = useCallback(() => {
+    if (mediaRecorderRef.current && mediaRecorderRef.current.state !== 'inactive') {
+      mediaRecorderRef.current.stop(); // Triggers onstop which sends the payload
+    }
+    startNewRecorder();
+  }, [startNewRecorder]);
+
   const startRecording = useCallback(async () => {
     if (!apiKey) {
       setError('Please set your Groq API key in Settings first.');
@@ -62,16 +86,11 @@ export function TranscriptPanel({ apiKey, settings, onTranscriptUpdate, transcri
     setError(null);
 
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      const mediaRecorder = new MediaRecorder(stream, { mimeType: 'audio/webm' });
-      mediaRecorderRef.current = mediaRecorder;
-      audioChunksRef.current = [];
-
-      mediaRecorder.ondataavailable = (e) => {
-        if (e.data.size > 0) audioChunksRef.current.push(e.data);
-      };
-
-      mediaRecorder.start(1000); // collect 1s blobs
+      if (!streamRef.current) {
+        streamRef.current = await navigator.mediaDevices.getUserMedia({ audio: true });
+      }
+      
+      startNewRecorder();
       setIsRecording(true);
       onRecordingChange?.(true);
 
@@ -79,36 +98,37 @@ export function TranscriptPanel({ apiKey, settings, onTranscriptUpdate, transcri
 
       // Countdown display
       setCountdown(interval / 1000);
+      clearInterval(countdownTimerRef.current);
       countdownTimerRef.current = setInterval(() => {
         setCountdown((c) => (c <= 1 ? interval / 1000 : c - 1));
       }, 1000);
 
-      // Chunk timer
+      // Cycle timer - Restarts recorder every 30s
+      clearInterval(chunkTimerRef.current);
       chunkTimerRef.current = setInterval(() => {
-        mediaRecorder.requestData();
-        setTimeout(sendChunk, 500);
+        cycleRecorder();
         setCountdown(interval / 1000);
       }, interval);
     } catch (e) {
       setError(`Mic access denied: ${e.message}`);
     }
-  }, [apiKey, settings, sendChunk]);
+  }, [apiKey, settings, startNewRecorder, cycleRecorder, onRecordingChange]);
 
   const stopRecording = useCallback(() => {
     if (mediaRecorderRef.current && mediaRecorderRef.current.state !== 'inactive') {
-      mediaRecorderRef.current.requestData();
-      setTimeout(() => {
-        sendChunk();
-        mediaRecorderRef.current?.stop();
-        mediaRecorderRef.current?.stream?.getTracks().forEach((t) => t.stop());
-      }, 300);
+      mediaRecorderRef.current.stop(); // Send final chunk
     }
+    if (streamRef.current) {
+      streamRef.current.getTracks().forEach((t) => t.stop());
+      streamRef.current = null;
+    }
+    
     clearInterval(chunkTimerRef.current);
     clearInterval(countdownTimerRef.current);
     setIsRecording(false);
     onRecordingChange?.(false);
     setCountdown(0);
-  }, [sendChunk]);
+  }, [onRecordingChange]);
 
   const toggleRecording = () => {
     if (isRecording) stopRecording();
@@ -120,7 +140,12 @@ export function TranscriptPanel({ apiKey, settings, onTranscriptUpdate, transcri
     return () => {
       clearInterval(chunkTimerRef.current);
       clearInterval(countdownTimerRef.current);
-      mediaRecorderRef.current?.stream?.getTracks().forEach((t) => t.stop());
+      if (mediaRecorderRef.current?.state !== 'inactive') {
+         mediaRecorderRef.current?.stop();
+      }
+      if (streamRef.current) {
+         streamRef.current.getTracks().forEach((t) => t.stop());
+      }
     };
   }, []);
 
