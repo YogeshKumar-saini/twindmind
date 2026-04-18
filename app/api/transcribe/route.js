@@ -22,7 +22,6 @@ export async function POST(request) {
     groqForm.append('response_format', 'json');
     groqForm.append('language', 'en');
     groqForm.append('temperature', '0.0'); // helps reduce hallucination
-    groqForm.append('prompt', 'Professional meeting transcript. No filler, silence, or subtitles tags.');
 
     const response = await fetch('https://api.groq.com/openai/v1/audio/transcriptions', {
       method: 'POST',
