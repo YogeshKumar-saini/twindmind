@@ -55,12 +55,26 @@ export default function Home() {
   const [pendingSuggestion, setPendingSuggestion] = useState(null);
   const [isRecording, setIsRecording] = useState(false);
   const [toast, setToast] = useState(null);
+  const [theme, setTheme] = useState('dark');
 
-  // Load API key from sessionStorage on mount
+  // Load API key and theme on mount
   useEffect(() => {
-    const stored = sessionStorage.getItem('twindmind_api_key');
-    if (stored) setApiKey(stored);
+    const storedKey = sessionStorage.getItem('twindmind_api_key');
+    if (storedKey) setApiKey(storedKey);
     else setSettingsOpen(true); // Open settings on first load if no key
+
+    const storedTheme = localStorage.getItem('twindmind_theme') || 'dark';
+    setTheme(storedTheme);
+    document.documentElement.setAttribute('data-theme', storedTheme);
+  }, []);
+
+  const toggleTheme = useCallback(() => {
+    setTheme((prev) => {
+      const next = prev === 'dark' ? 'light' : 'dark';
+      localStorage.setItem('twindmind_theme', next);
+      document.documentElement.setAttribute('data-theme', next);
+      return next;
+    });
   }, []);
 
   // Persist API key to sessionStorage
@@ -115,6 +129,13 @@ export default function Home() {
           <span style={{ color: 'var(--text-muted)', fontSize: 12 }}>Live Meeting Copilot</span>
         </div>
         <div className="topbar-actions">
+          <button
+            className="btn btn-ghost"
+            onClick={toggleTheme}
+            title={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
+          >
+            {theme === 'dark' ? '☀️ Light' : '🌙 Dark'}
+          </button>
           <button
             id="export-btn"
             className="btn btn-ghost"

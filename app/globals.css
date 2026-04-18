@@ -39,6 +39,35 @@
   --transition: 0.18s ease;
 }
 
+[data-theme='light'] {
+  /* Color palette */
+  --bg-base:        #f4f5f7;
+  --bg-surface:     #ffffff;
+  --bg-elevated:    #ffffff;
+  --bg-card:        #ffffff;
+  --bg-card-hover:  #f8f9fa;
+  --border:         #e2e8f0;
+  --border-light:   #cbd5e1;
+
+  /* Accent */
+  --accent:         #6366f1;
+  --accent-bright:  #818cf8;
+  --accent-dim:     #a5b4fc;
+  --accent-glow:    rgba(99, 102, 241, 0.1);
+
+  /* Text */
+  --text-primary:   #0f172a;
+  --text-secondary: #475569;
+  --text-muted:     #64748b;
+
+  /* Status / Type badge colors */
+  --type-question:    #0284c7;  /* sky */
+  --type-answer:      #16a34a;  /* green */
+  --type-talking:     #ea580c;  /* orange */
+  --type-factcheck:   #dc2626;  /* red */
+  --type-clarify:     #7c3aed;  /* violet */
+}
+
 html, body {
   height: 100%;
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
