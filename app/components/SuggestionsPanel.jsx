@@ -18,6 +18,7 @@ export function SuggestionsPanel({
   onSuggestionSelect,
   batches,
   onBatchesUpdate,
+  chatMessages = [],
 }) {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState(null);
@@ -35,11 +36,18 @@ export function SuggestionsPanel({
     lastTranscriptRef.current = transcript;
 
     try {
+      // Extract the last few meaningful chat exchanges to provide behavioral context
+      const chatHistory = chatMessages
+        .slice(-6)
+        .map((m) => `[${m.role.toUpperCase()}]: ${m.content}`)
+        .join('\n');
+
       const res = await fetch('/api/suggestions', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           transcript,
+          chatHistory,
           apiKey,
           settings: {
             ...settings,
@@ -69,7 +77,7 @@ export function SuggestionsPanel({
     } finally {
       setIsLoading(false);
     }
-  }, [apiKey, transcript, settings, allPreviousTitles, onBatchesUpdate]);
+  }, [apiKey, transcript, settings, allPreviousTitles, chatMessages, onBatchesUpdate]);
 
   // Auto-refresh timer — starts when recording, stops otherwise
   useEffect(() => {

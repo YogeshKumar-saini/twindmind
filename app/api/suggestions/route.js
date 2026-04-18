@@ -10,7 +10,7 @@ import { DEFAULT_SUGGESTION_PROMPT } from '../../../lib/defaults';
 export async function POST(request) {
   try {
     const body = await request.json();
-    const { transcript, apiKey, settings = {} } = body;
+    const { transcript, chatHistory, apiKey, settings = {} } = body;
 
     if (!transcript || !apiKey) {
       return NextResponse.json({ error: 'Missing transcript or apiKey' }, { status: 400 });
@@ -23,6 +23,12 @@ export async function POST(request) {
 
     // Take the most recent N characters of transcript for context
     const recentTranscript = transcript.slice(-contextChars);
+
+    const chatContextBlock = chatHistory && chatHistory.trim().length > 0
+      ? `\n\n=== RECENT USER CHAT BEHAVIOR ===\nThe user has been discussing the following in the chat panel:\n${chatHistory}\n(Tailor your suggestions heavily to align with these interests if relevant).`
+      : '';
+
+    const systemPromptWithChat = `${systemPrompt}${chatContextBlock}`;
 
     const userMessage = `Previous suggestion titles to avoid repeating: ${previousTitles}
 
@@ -42,7 +48,7 @@ Generate the 3 suggestions now.`;
       body: JSON.stringify({
         model,
         messages: [
-          { role: 'system', content: systemPrompt },
+          { role: 'system', content: systemPromptWithChat },
           { role: 'user', content: userMessage },
         ],
         temperature: 0.7,

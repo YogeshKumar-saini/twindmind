@@ -198,6 +198,7 @@ export default function Home() {
             onSuggestionSelect={handleSuggestionSelect}
             batches={suggestionBatches}
             onBatchesUpdate={setSuggestionBatches}
+            chatMessages={chatMessages}
           />
         </section>
 

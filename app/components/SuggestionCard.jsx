@@ -42,7 +42,7 @@ export function SuggestionCard({ suggestion, onSelect, isLoading = false }) {
 
   return (
     <button
-      className="suggestion-card"
+      className={`suggestion-card ${badgeClass}`}
       onClick={() => onSelect(suggestion)}
       aria-label={`Suggestion: ${title}`}
     >

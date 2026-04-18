@@ -537,11 +537,20 @@ html, body {
   content: '';
   position: absolute;
   top: 0; left: 0; width: 4px; height: 100%;
-  background: var(--accent-gradient);
-  opacity: 0;
-  transition: opacity 0.3s;
+  opacity: 0.6;
+  transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
 }
-.suggestion-card:hover::before { opacity: 1; }
+
+.suggestion-card.question::before  { background: var(--type-question); }
+.suggestion-card.answer::before    { background: var(--type-answer); }
+.suggestion-card.talking::before   { background: var(--type-talking); }
+.suggestion-card.factcheck::before { background: var(--type-factcheck); }
+.suggestion-card.clarify::before   { background: var(--type-clarify); }
+
+.suggestion-card:hover::before { 
+  opacity: 1; 
+  width: 6px;
+}
 
 .suggestion-card.loading {
   opacity: 0.7;
