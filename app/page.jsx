@@ -142,6 +142,7 @@ export default function Home() {
             onClick={handleExport}
             disabled={transcriptChunks.length === 0}
             title="Export session as JSON"
+            suppressHydrationWarning
           >
             <svg width="13" height="13" viewBox="0 0 13 13" fill="none">
               <path d="M6.5 1v7M4 6l2.5 2.5L9 6M2 10h9" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round"/>

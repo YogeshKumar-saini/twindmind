@@ -104,6 +104,7 @@ export function SuggestionsPanel({
             onClick={fetchSuggestions}
             disabled={isLoading || !apiKey}
             title="Refresh suggestions"
+            suppressHydrationWarning
           >
             <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
               <path d="M10 6A4 4 0 1 1 6 2M6 2L9 0M6 2L9 4" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round"/>
