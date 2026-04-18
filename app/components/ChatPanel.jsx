@@ -2,6 +2,7 @@
 
 import { useRef, useEffect, useState, useCallback } from 'react';
 import ReactMarkdown from 'react-markdown';
+import remarkGfm from 'remark-gfm';
 
 /**
  * ChatPanel
@@ -198,7 +199,7 @@ export function ChatPanel({ apiKey, settings, transcript, pendingSuggestion, onS
                 {msg.isStreaming && !msg.content ? (
                   '…'
                 ) : (
-                  <ReactMarkdown>{msg.content || ''}</ReactMarkdown>
+                  <ReactMarkdown remarkPlugins={[remarkGfm]}>{msg.content || ''}</ReactMarkdown>
                 )}
                 {msg.isStreaming && msg.role === 'assistant' && <span className="cursor-blink" />}
               </div>

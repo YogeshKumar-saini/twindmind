@@ -693,6 +693,31 @@ html, body {
 .chat-bubble li { margin-bottom: 4px; }
 .chat-bubble strong { font-weight: 700; color: inherit; }
 .chat-bubble a { color: inherit; text-decoration: underline; }
+.chat-bubble blockquote { border-left: 3px solid var(--border-focus); margin-left: 0; padding-left: 12px; opacity: 0.8; }
+
+/* Markdown Tables styling */
+.chat-bubble table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 12px 0;
+  font-size: 13px;
+  background: var(--bg-elevated);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+.chat-bubble th, .chat-bubble td {
+  border: 1px solid var(--border);
+  padding: 8px 12px;
+  text-align: left;
+}
+.chat-bubble th {
+  background: rgba(0,0,0,0.2);
+  font-weight: 600;
+  color: var(--text-primary);
+}
+[data-theme='light'] .chat-bubble th {
+  background: rgba(0,0,0,0.04);
+}
 
 .chat-message.user .chat-bubble {
   background: var(--accent-gradient);
