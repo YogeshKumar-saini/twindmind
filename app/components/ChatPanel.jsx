@@ -23,10 +23,12 @@ export function ChatPanel({ apiKey, settings, transcript, pendingSuggestion, onS
     }
   }, [messages]);
 
-  // Sync messages to parent for export
+  // Sync messages to parent for export (only when idle to prevent excessive re-renders)
   useEffect(() => {
-    onMessagesChange?.(messages);
-  }, [messages, onMessagesChange]);
+    if (!isStreaming) {
+      onMessagesChange?.(messages);
+    }
+  }, [messages, isStreaming, onMessagesChange]);
 
   // Auto-resize textarea
   useEffect(() => {
